@@ -93,6 +93,9 @@ extension AppDelegate {
     }
 
     @objc func toggleLogin() {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }   // as with the other alerts: no switching while one is open
         let service = SMAppService.mainApp
         do {
             if service.status == .enabled {
@@ -102,25 +105,29 @@ extension AppDelegate {
                 // Handled below: opens System Settings.
             } else if !Bundle.main.bundlePath.hasPrefix("/Applications/") {
                 // A build-folder copy would register a path the next build deletes.
-                NSApp.activate(ignoringOtherApps: true)
-                let alert = NSAlert()
-                alert.messageText = "Open at Login works only from Applications"
-                alert.informativeText = "Copy Wakey to /Applications and open it from there, then turn this on."
-                alert.runModal()
+                loginAlert("Open at Login works only from Applications",
+                           "Copy Wakey to /Applications and open it from there, then turn this on.")
             } else {
                 try service.register()
                 Settings.didSetupLogin = true
             }
         } catch {
-            NSApp.activate(ignoringOtherApps: true)
-            let alert = NSAlert()
-            alert.messageText = "Couldn't change Open at Login"
-            alert.informativeText = error.localizedDescription
-            alert.runModal()
+            loginAlert("Couldn't change Open at Login",
+                       error.localizedDescription + "\n\nYou can also change it in System Settings > General > Login Items.")
         }
         // Needs the user's OK in System Settings.
         if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         refresh()
+    }
+
+    /// An alert for the Open at Login row. Clicks on the face queued while it was open are dropped.
+    private func loginAlert(_ title: String, _ text: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        alert.runModal()
+        ignoreClicksUntil = ProcessInfo.processInfo.systemUptime
     }
 
     @objc func toggleLights() {
