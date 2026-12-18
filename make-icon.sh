@@ -13,5 +13,6 @@ trap 'rm -rf AppIcon.iconset "$TMP"' EXIT   # clean up even if a step fails
 cp make-icon.swift "$TMP/main.swift"
 swiftc Icons.swift "$TMP/main.swift" -o "$TMP/make-icon"
 "$TMP/make-icon"
-iconutil -c icns AppIcon.iconset -o AppIcon.icns
+iconutil -c icns AppIcon.iconset -o "$TMP/AppIcon.icns"   # a failed step keeps the old AppIcon.icns
+mv "$TMP/AppIcon.icns" AppIcon.icns
 echo "Wrote AppIcon.icns"
