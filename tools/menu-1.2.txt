@@ -1,0 +1,12 @@
+# Wakey's right-click menu in Version 1.2, awake state (orange face). Drawn by preview.sh --menu.
+# One row per line:  kind|title|subtitle|symbol|checked|enabled|key
+#   kind: row or sep. checked: on, off or mixed. enabled: yes or no. key: a shortcut such as ⌘Q.
+#   Empty or missing fields take the default: no subtitle, no symbol, off, yes, no key.
+row|Awake: lid can close|||off|no
+row|Allow Sleep Again
+sep
+row|Lights Off When Lid Closes|||on
+row|Open at Login|||on
+sep
+row|Wakey Help
+row|Quit and Allow Sleep Again|||off|yes|⌘Q

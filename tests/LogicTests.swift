@@ -1,4 +1,5 @@
-// Checks for Logic.swift. Run with tests/run.sh. Exits 1 if any check fails.
+// Checks for Logic.swift, and the starting point for the other test files (they call LogicTests.check).
+// Run with tests/run.sh. Exits 1 if any check fails.
 import Foundation
 
 @main
@@ -17,6 +18,9 @@ enum LogicTests {
         polling()
         dimmedScreen()
         quitting()
+        settingsBackups()
+        PowerLogicTests.run()   // tests/PowerLogicTests.swift
+        MenuModelTests.run()    // tests/MenuModelTests.swift
         print("\(passes) passed, \(failures) failed")
         exit(failures == 0 ? 0 : 1)
     }
@@ -107,5 +111,51 @@ enum LogicTests {
         for r in [SwitchResult.cancelled, .failed, .pmsetFailed, .ruleOverridden] {
             check(quitNeedsWarning(r), "couldn't switch back (\(r)) -> warn before quitting")
         }
+    }
+
+    // Version 1.3: a version change leaves a copy of the old settings behind (Settings.registerDefaults).
+    static func settingsBackups() {
+        func step(_ v: String?, _ last: String?, id: Bool = true, saved: Int = 5) -> SettingsBackupStep {
+            settingsBackupStep(appVersion: v, lastRunVersion: last, hasBundleID: id, savedCount: saved)
+        }
+        check(step("1.3", nil) == .backUpThenRecord, "first 1.3 launch after 1.2 (no lastRunVersion) -> back up")
+        check(step("1.4", "1.3") == .backUpThenRecord, "upgrade -> back up")
+        check(step("1.3", "1.4") == .backUpThenRecord, "downgrade -> back up too")
+        check(step("1.3", "1.3") == .nothing, "same version -> nothing")
+        check(step("1.3", nil, saved: 0) == .recordVersion, "brand-new install -> nothing to back up, still record")
+        check(step("1.3", nil, id: false) == .nothing, "no bundle ID (tests, tools) -> nothing, not even a record")
+        check(step(nil, nil) == .nothing, "no version (not an app bundle) -> nothing")
+        check(step("", "1.2") == .nothing, "empty version -> nothing")
+
+        let when = Date(timeIntervalSince1970: 1_797_626_523)   // 2026-12-18 20:42:03 UTC
+        let name = settingsBackupName(date: when, newVersion: "1.3")
+        check(name == "settings-20261218-204203Z-before-1.3.plist", "backup name, got \(name)")
+        check(isSettingsBackupName(name), "the backup name is recognized as one")
+        let padded = settingsBackupName(date: Date(timeIntervalSince1970: 1_767_323_045), newVersion: "1.3")   // 2026-01-02 03:04:05 UTC
+        check(padded == "settings-20260102-030405Z-before-1.3.plist", "backup name pads with zeros, got \(padded)")
+        let odd = settingsBackupName(date: when, newVersion: "1.3/../x y")
+        check(!odd.contains("/") && !odd.contains(" ") && isSettingsBackupName(odd), "odd version can't make a path, got \(odd)")
+
+        for other in ["com.vinnie.wakey.plist", "settings.plist", "notes.txt", ".DS_Store",
+                      "settings-2026121-204203Z-before-1.3.plist", "settings-20261218-204203-before-1.3.plist",
+                      "settings-20261218-204203Z-before-.plist", "settings-20261218-204203Z-before-1.3.plist.bak",
+                      "settings-20261218-204203Z-before-1.3 copy.plist", "settings-2026121x-204203Z-before-1.3.plist",
+                      "Settings-20261218-204203Z-before-1.3.plist"] {
+            check(!isSettingsBackupName(other), "not a backup name: \(other)")
+        }
+
+        // 12 backups, one a day, plus files that aren't ours: the 2 oldest go, nothing else.
+        let day = 86_400.0
+        let backups = (0..<12).map { settingsBackupName(date: when.addingTimeInterval(Double($0) * day), newVersion: "1.\($0)") }
+        let folder = ["notes.txt", "settings.plist", ".DS_Store"] + backups.shuffled()
+        let gone = settingsBackupsToDelete(folder)
+        check(Set(gone) == Set(backups[0..<2]), "12 backups -> the 2 oldest are deleted, got \(gone)")
+        check(settingsBackupsToDelete(Array(backups[0..<10]) + ["notes.txt"]).isEmpty, "10 backups -> nothing deleted")
+        check(settingsBackupsToDelete([]).isEmpty, "empty folder -> nothing deleted")
+        // The one just written is kept even when its time is the oldest (the clock was wrong).
+        let old = settingsBackupName(date: Date(timeIntervalSince1970: 0), newVersion: "1.3")
+        let goneOld = settingsBackupsToDelete(Array(backups[0..<10]) + [old], justWritten: old)
+        check(!goneOld.contains(old) && goneOld == [backups[0]], "the backup just written is never deleted, got \(goneOld)")
+        check(settingsBackupsToDelete(backups, justWritten: backups[11]).count == 2, "just written newest -> still 10 kept")
     }
 }

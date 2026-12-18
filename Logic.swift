@@ -48,7 +48,7 @@ func lightsOffAfterSwitch(result: SwitchResult, nowAwake: Bool, lidShut: Bool) -
 }
 
 /// The menu's Quit row. Quitting from the menu while awake mode is on switches back to normal sleep
-/// first (quitFromMenu in main.swift), and the row says so.
+/// first (quitFromMenu in AppDelegate.swift), and the row says so.
 func quitTitle(awake: Bool) -> String { awake ? "Quit and Allow Sleep Again" : "Quit Wakey" }
 
 /// After the menu's Quit tried to switch sleep back on: anything but a clean switch gets a warning before
@@ -71,4 +71,58 @@ let idleBeforeDim: Double = 30   // display sleep is at least 1 minute of idle, 
 /// Whether a screen brightness reading is worth keeping as the level to come back to.
 func screenReadingUsable(idleSeconds: Double, displayAsleep: Bool) -> Bool {
     !displayAsleep && idleSeconds < idleBeforeDim
+}
+
+// ---- Settings backups (Version 1.3): Settings.registerDefaults() leaves a copy of the old settings ----
+// ---- behind whenever the app's version changes. These are the parts that decide; Settings.swift does the files. ----
+
+enum SettingsBackupStep: Equatable { case nothing, recordVersion, backUpThenRecord }
+
+/// What a launch does about the settings backup.
+/// `appVersion`: this app's version (nil outside an app bundle). `lastRunVersion`: the version saved at the last
+/// launch (nil before 1.3, which counts as "upgraded from an older version"). `hasBundleID`: false for the tests and
+/// tools, which have no settings of their own. `savedCount`: how many settings are saved (0 on a brand-new install:
+/// nothing to back up, but the version is still recorded).
+func settingsBackupStep(appVersion: String?, lastRunVersion: String?, hasBundleID: Bool, savedCount: Int) -> SettingsBackupStep {
+    guard hasBundleID, let v = appVersion, !v.isEmpty, v != lastRunVersion else { return .nothing }
+    return savedCount == 0 ? .recordVersion : .backUpThenRecord
+}
+
+/// How many settings backups are kept. Older ones are deleted.
+let settingsBackupsKept = 10
+
+/// The backup's file name, e.g. "settings-20261218-204203Z-before-1.3.plist". The time is UTC (the Z), so the
+/// names sort in time order whatever the time zone. Anything odd in the version becomes "_".
+func settingsBackupName(date: Date, newVersion: String) -> String {
+    let f = DateFormatter()
+    f.calendar = Calendar(identifier: .gregorian)
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = TimeZone(secondsFromGMT: 0)
+    f.dateFormat = "yyyyMMdd-HHmmss"
+    let version = String(newVersion.map { backupVersionCharOK($0) ? $0 : "_" })
+    return "settings-\(f.string(from: date))Z-before-\(version).plist"
+}
+
+private func backupVersionCharOK(_ c: Character) -> Bool {
+    c.isASCII && (c.isLetter || c.isNumber || c == "." || c == "-" || c == "_")
+}
+
+/// True only for a name settingsBackupName() makes. Nothing else in the folder is ever deleted.
+func isSettingsBackupName(_ name: String) -> Bool {
+    let prefix = "settings-", suffix = ".plist", stamp = Array("dddddddd-ddddddZ-before-")
+    guard name.hasPrefix(prefix), name.hasSuffix(suffix) else { return false }
+    let body = Array(name.dropFirst(prefix.count).dropLast(suffix.count))   // "20261218-204203Z-before-1.3"
+    guard body.count > stamp.count else { return false }                    // the version can't be empty
+    for (c, p) in zip(body, stamp) {
+        if p == "d" { guard c.isASCII && c.isNumber else { return false } } else if c != p { return false }
+    }
+    return body.dropFirst(stamp.count).allSatisfy(backupVersionCharOK)
+}
+
+/// Which backups to delete so that only the newest `keep` stay. Only backup names count (isSettingsBackupName), and
+/// the time in the name decides, not the file dates. `justWritten` is never deleted, even if the clock was wrong.
+func settingsBackupsToDelete(_ names: [String], justWritten: String? = nil, keep: Int = settingsBackupsKept) -> [String] {
+    let others = names.filter { isSettingsBackupName($0) && $0 != justWritten }.sorted(by: >)   // newest first
+    let keepOthers = justWritten == nil ? keep : keep - 1
+    return Array(others.dropFirst(max(keepOthers, 0)))
 }
