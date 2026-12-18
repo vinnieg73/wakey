@@ -47,17 +47,16 @@ extension AppDelegate {
     /// Saves one reading. Keyboard 0 (idle-off), a screen reading of 0 (display off) and a missing
     /// reading (nil, also used for a screen dimmed or asleep) are skipped.
     func save(_ r: (keyboard: Float?, screen: Float?)) {
-        if let k = r.keyboard, k > 0.02 { UserDefaults.standard.set(k, forKey: "lastKeyboardLevel") }
-        if let s = r.screen, s > 0.001 { UserDefaults.standard.set(s, forKey: "lastScreenLevel") }
+        if let k = r.keyboard, k > 0.02 { Settings.lastKeyboardLevel = k }
+        if let s = r.screen, s > 0.001 { Settings.lastScreenLevel = s }
     }
 
     /// Puts the keyboard and screen back to their last lid-open levels. Applied a few times,
     /// since macOS sets its own levels for a moment after the lid opens.
     func restoreLights() {
         lightsAreOff = false
-        let d = UserDefaults.standard
-        let k = d.object(forKey: "lastKeyboardLevel") == nil ? nil : d.float(forKey: "lastKeyboardLevel")
-        let s = d.object(forKey: "lastScreenLevel") == nil ? nil : d.float(forKey: "lastScreenLevel")
+        let k = Settings.lastKeyboardLevel
+        let s = Settings.lastScreenLevel
         let apply = { [weak self] in
             if let k { self?.keyboard.set(k) }
             if let s { ScreenLight.set(s) }

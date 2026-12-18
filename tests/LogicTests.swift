@@ -1,4 +1,5 @@
-// Checks for Logic.swift. Run with tests/run.sh. Exits 1 if any check fails.
+// Checks for Logic.swift, and the starting point for the other test files (they call LogicTests.check).
+// Run with tests/run.sh. Exits 1 if any check fails.
 import Foundation
 
 @main
@@ -17,6 +18,8 @@ enum LogicTests {
         polling()
         dimmedScreen()
         quitting()
+        PowerLogicTests.run()   // tests/PowerLogicTests.swift
+        MenuModelTests.run()    // tests/MenuModelTests.swift
         print("\(passes) passed, \(failures) failed")
         exit(failures == 0 ? 0 : 1)
     }

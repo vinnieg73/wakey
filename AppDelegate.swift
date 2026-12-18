@@ -21,17 +21,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let keyboard = KeyboardLight()
     var lidWasClosed = false
     var lightsAreOff = false {        // set while we have the keyboard light off; saved so a crash can't strand it
-        didSet { UserDefaults.standard.set(lightsAreOff, forKey: "lightsOffByWakey") }
+        didSet { Settings.lightsOffByWakey = lightsAreOff }
     }
     var recent: [(keyboard: Float?, screen: Float?)] = []   // last few readings while the lid is open
     var settling = 0                  // readings to skip right after the lid opens
     var lidTick = 0                   // counts lid checks, for the slower level reads in normal mode
     var lightsOffOnLid: Bool {
-        get { UserDefaults.standard.bool(forKey: "lightsOffOnLid") }
-        set { UserDefaults.standard.set(newValue, forKey: "lightsOffOnLid") }
+        get { Settings.lightsOffOnLid }
+        set { Settings.lightsOffOnLid = newValue }
     }
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        Settings.registerDefaults()   // before anything reads a setting
         buildMenu()
 
         item.button?.target = self
@@ -47,16 +48,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Start at login by default; after the first launch the menu checkmark decides.
         // Only from /Applications (not the build folder copy), and only marked done if it worked.
-        if !UserDefaults.standard.bool(forKey: "didSetupLogin"), Bundle.main.bundlePath.hasPrefix("/Applications/") {
+        if !Settings.didSetupLogin, Bundle.main.bundlePath.hasPrefix("/Applications/") {
             do {
                 try SMAppService.mainApp.register()
-                UserDefaults.standard.set(true, forKey: "didSetupLogin")
+                Settings.didSetupLogin = true
             } catch {
                 NSLog("Wakey: login item register failed: \(error.localizedDescription)")  // tries again next launch
             }
         }
-
-        UserDefaults.standard.register(defaults: ["lightsOffOnLid": true])
 
         refresh()
         // Pick up changes made elsewhere (for example in Terminal). A click and opening the menu read the
@@ -67,11 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Watch the lid. Starting with the lid already shut doesn't count as closing it.
         lidWasClosed = lidClosed()
-        let d = UserDefaults.standard
-        if d.bool(forKey: "lightsOffByWakey") {
+        if Settings.lightsOffByWakey {
             // Wakey died with the lights off: bring them back now, or keep them off until the lid opens.
             if lidWasClosed { lightsAreOff = true } else { restoreLights() }
-        } else if !lidWasClosed, d.object(forKey: "lastKeyboardLevel") == nil || d.object(forKey: "lastScreenLevel") == nil {
+        } else if !lidWasClosed, Settings.lastKeyboardLevel == nil || Settings.lastScreenLevel == nil {
             // Nothing saved yet (first launch): save what we see now.
             save((keyboard.level, ScreenLight.level))
         }

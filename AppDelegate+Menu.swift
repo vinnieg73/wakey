@@ -34,10 +34,7 @@ extension AppDelegate {
     func refreshState() {
         awake = sleepDisabled()
         let label = awake ? "Staying awake with lid closed" : "Normal sleep"
-        let img = awake ? awakeIcon : sleepIcon
-        img.isTemplate = false
-        img.accessibilityDescription = label
-        item.button?.image = img
+        showFace(awake: awake, label: label)
         item.button?.toolTip = "\(label)\nClick to switch"
         stateRow.title = awake ? "Awake: lid can close" : "Normal sleep"
         toggleRow.title = awake ? "Allow Sleep Again" : "Keep Awake with Lid Closed"
@@ -56,7 +53,7 @@ extension AppDelegate {
         do {
             if service.status == .enabled {
                 try service.unregister()
-                UserDefaults.standard.set(true, forKey: "didSetupLogin")   // the user chose; launch won't override it
+                Settings.didSetupLogin = true   // the user chose; launch won't override it
             } else if service.status == .requiresApproval {
                 // Handled below: opens System Settings.
             } else if !Bundle.main.bundlePath.hasPrefix("/Applications/") {
@@ -68,7 +65,7 @@ extension AppDelegate {
                 alert.runModal()
             } else {
                 try service.register()
-                UserDefaults.standard.set(true, forKey: "didSetupLogin")
+                Settings.didSetupLogin = true
             }
         } catch {
             NSApp.activate(ignoringOtherApps: true)
