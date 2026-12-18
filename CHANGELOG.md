@@ -5,8 +5,16 @@ The short, current picture is in `HANDOFF.md`. How to use and build Wakey is in 
 
 ## Version 1.3
 
-Not released yet. Built on branch `revamp/1.3` in December 2026. Not merged into `main` and not installed
-until Vinnie says so. Build number 103, tag `v1.3` when released.
+Released 2026-12-17: merged into `main`, tagged `v1.3`, installed on the Mac the same evening, on Vinnie's
+typed go-ahead. Built on branch `revamp/1.3` (five workers, one lead). Build number 103.
+
+How it was tested: `./selfcheck.sh` PASS on the Mac (Swift 6.4.4, macOS 27.3): 179 logic checks, a build with
+no warnings, the preview tool compiles. The new IOKit read and the battery read were compared with `pmset -g`
+and `pmset -g batt` on the Mac (same answers; one IOKit read takes about 20 microseconds, `pmset -g` about
+82 ms). The fade was measured pixel by pixel off screen (solid all the way, upright). Before and after pictures
+were drawn off screen with `./preview.sh`. Not tested before release, because they need real hands: the fade on
+a real click, the real menu's look, the low-battery rule at a real 10%, and whether the Mac sleeps at once when
+the rule acts with the lid shut (see `HANDOFF.md`, "Hand tests still owed").
 
 ### Sleep state read straight from the system
 - Wakey now reads the sleep setting (`SleepDisabled`) from the system directly (IOKit, `IOPMrootDomain`, the

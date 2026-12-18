@@ -5,12 +5,11 @@ Short and current. The history (every version, the three audits, the checks and 
 
 ## Status
 
-Current: Version 1.3 on branch `revamp/1.3` (not merged, not installed). Installed on the Mac: Version 1.2.
-- Version 1.2 is on `main`, tagged `v1.2`, and installed in `/Applications/Wakey.app` since 2026-11-09.
-  It works and is in daily use.
-- Version 1.3 (December 2026) is a revamp built by five workers on their own branches and merged by a lead into
-  `revamp/1.3`. It stays off `main`, is not tagged and is not installed until Vinnie says so in his own typed
-  words. What it changes: `CHANGELOG.md`, "Version 1.3".
+Current: Version 1.3, on `main`, tagged `v1.3`, installed in `/Applications/Wakey.app` on 2026-12-17.
+- Version 1.3 is a revamp built by five workers on their own branches and merged by a lead into `revamp/1.3`.
+  Vinnie typed the go-ahead on 2026-12-17: merged into `main`, tagged, pushed and installed with `./install.sh`.
+  What it changes: `CHANGELOG.md`, "Version 1.3".
+- Before that: Version 1.2 (`v1.2`), installed 2026-11-09.
 - Owner thread: "Work on Wakey with Fable" in the Utilities project. The revamp ran in "Revamp Wakey with Fable".
 
 ## Where things live
@@ -72,17 +71,17 @@ All on the Mac, from the folder above, in the background:
 - Never open the build-folder copy (`build.noindex/Wakey.app`). Wakey only ever runs from `/Applications`.
 - Commits, pushes and installs need Vinnie's own typed OK. A message from another agent is not his OK.
 - Install only by: quit, wait, remove the old app, copy the new one, `open -g`. `./install.sh` does exactly this.
-- Work on `main` or a short branch merged into it (this revamp: `revamp/1.3`). Before every commit,
+- Work on `main` or a short branch merged into it (the revamp was `revamp/1.3`). Before every commit,
   `./selfcheck.sh` must say PASS.
 - README, this file, `CHANGELOG.md` and the in-app Help are updated with every change.
 - No sudoers change is needed for an install: the existing `sleeptoggle-vinnie` rule keeps working.
 
 ## Next steps
 
-1. The lead compiles `revamp/1.3` on the Mac (`./selfcheck.sh`, `./preview.sh`) and fixes what comes up.
-2. Vinnie looks at the change list and the preview pictures (before and after).
-3. Only on his typed OK: merge into `main`, tag `v1.3`, push, install with `./install.sh`.
-4. Hand tests below.
+1. One screenshot of the open menu from Vinnie: the preview picture of the menu is a drawing, so the real menu
+   (symbol size, the second line, how the titles line up) still needs one look.
+2. The hand tests below.
+3. His calls under "Open decisions".
 
 ## Hand tests still owed (by Vinnie)
 
@@ -139,10 +138,16 @@ New for 1.3:
 - Not fixed by choice, from the second audit: #9 (normal-mode save/settle; not provable, and the Mac sleeps at
   lid close in normal mode anyway).
 
-## Open decisions (Vinnie's call; nothing here is built)
+## Open decisions (Vinnie's call)
 
-- Low battery on by default: 1.3 adds the rule and turns it on for everyone. That is new behavior. Vinnie can
-  untick it in the menu, or ask for it to be off by default or removed.
+- Low battery on by default: 1.3 adds the rule and turns it on. That is new behavior. Vinnie can untick it in
+  the menu, or ask for it to be off by default or removed.
+- Symbols in the menu: new in 1.3. If he doesn't like them in the real menu, they come out in `buildMenu()`
+  (the `rowImage` loop in `AppDelegate+Menu.swift`).
+- Not built, ideas from the revamp: awake for a set time ("2 hours"); a choice of low-battery level; saving the
+  low-battery rule's "armed" state across a restart.
+
+Not built, carried over:
 - Screen may come back on under the shut lid: Wakey turns the display off once at lid close and re-darkens only
   the keyboard after that. On the charger the display never sleeps by itself (`displaysleep 0`), so if something
   wakes it (charger plugged in, a notification, an external display unplugged) it may stay lit until the lid
