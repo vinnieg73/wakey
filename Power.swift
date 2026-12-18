@@ -1,16 +1,33 @@
 // Switching sleep: reading the state, the no-password sudo rule, and running pmset.
 import Foundation
+import IOKit
 
 let pmset = "/usr/bin/pmset"
 
-/// True when lid-closed sleep is currently disabled.
+/// True when lid-closed sleep is currently disabled. Read from IOKit (no process started);
+/// `pmset -g` only if IOKit doesn't have the value.
 func sleepDisabled() -> Bool {
+    sleepDisabledFromIOKit() ?? sleepDisabledFromPmset()
+}
+
+/// IOPMrootDomain's SleepDisabled, the value `pmset -g` shows (the same place `lidClosed()` reads the lid).
+/// nil when the property isn't there.
+func sleepDisabledFromIOKit() -> Bool? {
+    let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+    guard root != 0 else { return nil }
+    defer { IOObjectRelease(root) }
+    let v = IORegistryEntryCreateCFProperty(root, "SleepDisabled" as CFString, kCFAllocatorDefault, 0)
+    return (v?.takeRetainedValue() as? NSNumber)?.boolValue   // a boolean or a number: both come as NSNumber
+}
+
+/// The old way, kept as the fallback: runs `pmset -g` and finds the SleepDisabled line.
+func sleepDisabledFromPmset() -> Bool {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: pmset)
     p.arguments = ["-g"]
     let pipe = Pipe()
     p.standardOutput = pipe
-    p.standardError = Pipe()
+    p.standardError = FileHandle.nullDevice   // nobody reads it: a full pipe would block pmset
     guard (try? p.run()) != nil else { return false }
     let out = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
     p.waitUntilExit()
@@ -66,9 +83,10 @@ func installRule() -> SwitchResult {
         + " || { /bin/rm -f \(staged); exit 1; }"
     // AppleScript string: escape backslashes and double quotes.
     let asString = sh.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-    let script = "do shell script \"\(asString)\" with prompt \"Wakey needs your password one last time so it can switch sleep without asking again.\" with administrator privileges"
+    let script = "do shell script \"\(asString)\" with prompt \"Wakey needs your password once. After that, it switches sleep without asking.\" with administrator privileges"
+    guard let apple = NSAppleScript(source: script) else { return .failed }   // never "done" without running it
     var err: NSDictionary?
-    NSAppleScript(source: script)?.executeAndReturnError(&err)
+    apple.executeAndReturnError(&err)
     if err == nil { return .done }
     return (err?[NSAppleScript.errorNumber] as? Int) == -128 ? .cancelled : .failed   // -128: user cancelled
 }

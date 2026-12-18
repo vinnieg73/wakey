@@ -17,6 +17,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var busy = false                  // a switch is in progress
     var ignoreClicksUntil: TimeInterval = 0   // clicks queued before this time (system uptime) are dropped
     var lastClickEvent: (type: NSEvent.EventType, time: TimeInterval)?   // the event the button's last press saw
+    var ticks = 0                     // counts the once-a-second ticks, for the slower checks
+    var lowBatteryArmed = true        // the low-battery rule may still act (see lowBatteryCheck in PowerLogic.swift)
+    var lowBatteryLogged = false      // a failed low-battery switch was logged (once, not every 30 s)
 
     let keyboard = KeyboardLight()
     var lidWasClosed = false
@@ -58,11 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         refresh()
-        // Pick up changes made elsewhere (for example in Terminal). A click and opening the menu read the
-        // real state anyway, so this only keeps the icon honest; every 15 s is enough.
-        let t15 = Timer(timeInterval: 15, repeats: true) { [weak self] _ in self?.refreshState() }
-        t15.tolerance = 3
-        RunLoop.main.add(t15, forMode: .common)   // .common: keeps running while the menu is open
+        checkBattery()   // the low-battery rule: now, then about every 30 s (see tick())
 
         // Watch the lid. Starting with the lid already shut doesn't count as closing it.
         lidWasClosed = lidClosed()
@@ -73,11 +72,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // Nothing saved yet (first launch): save what we see now.
             save((keyboard.level, ScreenLight.level))
         }
-        let t1 = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.checkLid() }
+        // The one timer: the lid, the sleep state and the battery (see tick()).
+        let t1 = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
         t1.tolerance = 0.2
-        RunLoop.main.add(t1, forMode: .common)
+        RunLoop.main.add(t1, forMode: .common)   // .common: keeps running while the menu is open
         // Stops App Nap from delaying the lid checks (the token must stay alive).
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching the lid")
+    }
+
+    /// Once a second: the lid, then the sleep state, then every 30 s the low-battery rule.
+    /// The sleep state comes from IOKit (nearly free), so a change made elsewhere (Terminal) shows within
+    /// a second. Without that value it falls back to running pmset every 15 s, as before.
+    func tick() {
+        checkLid()
+        ticks += 1
+        if refreshStateNow(tick: ticks, seen: sleepDisabledFromIOKit(), awake: awake) { refreshState() }
+        if ticks % lowBatteryCheckEvery == 0 { checkBattery() }
     }
 
     // Opening the app again brings back a hidden menu bar icon.
@@ -123,6 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defer { busy = false }
         if sleepDisabled() {
             let result = setSleepDisabled(false)
+            if result == .done { switchedByHand(nowAwake: false) }
             if quitNeedsWarning(result) {
                 NSApp.activate(ignoringOtherApps: true)
                 let a = NSAlert()
@@ -145,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let on = !sleepDisabled()   // read the real state, not the cached one
         let result = setSleepDisabled(on)
         if askedForPassword { ignoreClicksUntil = ProcessInfo.processInfo.systemUptime }
+        if result == .done { switchedByHand(nowAwake: on) }
         if result == .failed || result == .pmsetFailed || result == .ruleOverridden {   // cancelling the password prompt stays silent and leaves it unchanged
             NSApp.activate(ignoringOtherApps: true)
             let a = NSAlert()
@@ -162,5 +174,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if lightsOffAfterSwitch(result: result, nowAwake: on, lidShut: lidClosed()) { lightsOff() }
         refresh()
+    }
+
+    /// After a switch made by a click or the menu that worked: the low-battery note is cleared, and switching
+    /// awake mode on while the battery is already low keeps the low-battery rule from undoing it.
+    func switchedByHand(nowAwake: Bool) {
+        Settings.lowBatterySwitchAt = nil
+        lowBatteryArmed = armedAfterManualSwitch(nowAwake: nowAwake, battery: batteryStatus(), armed: lowBatteryArmed)
     }
 }
