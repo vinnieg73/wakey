@@ -5,6 +5,7 @@ import ServiceManagement
 
 /// A row's small gray symbol: a template image, so the menu tints it like the text (dimmed on the state row).
 /// nil when this macOS doesn't have the symbol: the row then just has no image.
+/// On macOS 27 and later the image only shows because buildMenu() asks for it (preferredImageVisibility).
 private func rowImage(_ row: MenuRow) -> NSImage? {
     guard let plain = NSImage(systemSymbolName: menuSymbol(row), accessibilityDescription: nil) else { return nil }
     // The same size on every row, matched to the menu's text.
@@ -44,7 +45,12 @@ extension AppDelegate {
         for row in [toggleRow, lightsRow, batteryRow, loginRow, helpRow, quitRow] { row.target = self }
         let rows: [(NSMenuItem, MenuRow)] = [(stateRow, .state), (toggleRow, .toggle), (lightsRow, .lights),
                                              (batteryRow, .lowBattery), (loginRow, .login), (helpRow, .help), (quitRow, .quit)]
-        for (menuItem, row) in rows { menuItem.image = rowImage(row) }
+        for (menuItem, row) in rows {
+            menuItem.image = rowImage(row)
+            // macOS 27 hides a menu row's image unless the row asks for it (Version 1.3 shipped without this
+            // line, and its symbols never showed). selfcheck.sh checks that this line stays.
+            if #available(macOS 27.0, *) { menuItem.preferredImageVisibility = .visible }
+        }
         helpRow.toolTip = MenuWords.helpTip
         menu.addItem(stateRow)
         menu.addItem(toggleRow)

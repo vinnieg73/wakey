@@ -101,8 +101,8 @@ The full form is `./preview.sh [--compile-only] [--menu <rows file>] [output fol
 
 ## Version
 
-Version 1.3. The number is set once, at the top of `build.sh` (`VERSION`); the build number is worked out
-from it. Each release bumps the second number and gets a git tag (`v1.3`). Wakey Help shows it.
+Version 1.4. The number is set once, at the top of `build.sh` (`VERSION`); the build number is worked out
+from it. Each release bumps the second number and gets a git tag (`v1.4`). Wakey Help shows it.
 What changed in each version is in `CHANGELOG.md`.
 
 ## Self-check

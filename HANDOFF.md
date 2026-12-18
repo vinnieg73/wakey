@@ -5,7 +5,10 @@ Short and current. The history (every version, the three audits, the checks and 
 
 ## Status
 
-Current: Version 1.3, on `main`, tagged `v1.3`, installed in `/Applications/Wakey.app` on 2026-12-17.
+Current: Version 1.4, on branch `fix/menu-icons-1.4`. Not merged, not tagged, not installed yet: that needs
+Vinnie's typed OK. Installed on the Mac is Version 1.3 (`main`, `v1.3`, 2026-12-17).
+- Version 1.4 is one fix: the small gray symbols in the menu now show on macOS 27. In 1.3 they were set but
+  macOS 27 hid them (Vinnie's screenshot, 2026-12-17). What it changes: `CHANGELOG.md`, "Version 1.4".
 - Version 1.3 is a revamp built by five workers on their own branches and merged by a lead into `revamp/1.3`.
   Vinnie typed the go-ahead on 2026-12-17: merged into `main`, tagged, pushed and installed with `./install.sh`.
   What it changes: `CHANGELOG.md`, "Version 1.3".
@@ -59,11 +62,11 @@ All on the Mac, from the folder above, in the background:
 ## Version rule
 
 - Two numbers, set once at the top of `build.sh` (`VERSION`). The build number is worked out from it:
-  major x 100 + minor, so 1.3 = 103.
-- Say "Version 1.3", never "1.3 (103)".
-- Each release bumps the second number and gets a git tag (`v1.3`), pushed.
+  major x 100 + minor, so 1.4 = 104.
+- Say "Version 1.4", never "1.4 (104)".
+- Each release bumps the second number and gets a git tag (`v1.4`), pushed.
 - `selfcheck.sh` checks that the README, this file and `CHANGELOG.md` name the same version as `build.sh`.
-- After 1.3, the next release is 1.4.
+- After 1.4, the next release is 1.5.
 
 ## Rules for working on Vinnie's Mac
 
@@ -78,8 +81,9 @@ All on the Mac, from the folder above, in the background:
 
 ## Next steps
 
-1. One screenshot of the open menu from Vinnie: the preview picture of the menu is a drawing, so the real menu
-   (symbol size, the second line, how the titles line up) still needs one look.
+1. Vinnie's typed OK to merge, tag `v1.4`, push and install. Then one screenshot of the open menu from him:
+   the preview picture of the menu is a drawing, and only the real menu shows whether the symbols are there
+   (their size, how the titles line up). His 1.3 screenshot showed the second line working and no symbols.
 2. The hand tests below.
 3. His calls under "Open decisions".
 
@@ -142,8 +146,8 @@ New for 1.3:
 
 - Low battery on by default: 1.3 adds the rule and turns it on. That is new behavior. Vinnie can untick it in
   the menu, or ask for it to be off by default or removed.
-- Symbols in the menu: new in 1.3. If he doesn't like them in the real menu, they come out in `buildMenu()`
-  (the `rowImage` loop in `AppDelegate+Menu.swift`).
+- Symbols in the menu: added in 1.3, first visible in 1.4. If he doesn't like them in the real menu, they come
+  out in `buildMenu()` (the `rowImage` loop in `AppDelegate+Menu.swift`).
 - Not built, ideas from the revamp: awake for a set time ("2 hours"); a choice of low-battery level; saving the
   low-battery rule's "armed" state across a restart.
 
@@ -181,6 +185,9 @@ Not built, carried over:
 - The first 1.3 launch while already awake shows "Just now": awake-since counts from when 1.3 first saw it.
 - The low-battery switch runs in the background: it uses only the no-password rule and must never show a
   password box or an alert. If the rule isn't set up, it does nothing.
+- macOS 27 hides the image of a menu row unless the row sets `preferredImageVisibility = .visible`
+  (`buildMenu()` does, for every row; `selfcheck.sh` checks the line is there). `./preview.sh` draws the menu
+  itself, so its picture shows symbols even when the real menu would not: never take it as proof.
 - A new Swift file in the top folder is built into the app by itself (`build.sh` takes every `*.swift` except
   `make-icon.swift`). Files in `tests/` and `tools/` are not part of the app.
 - The preview tool builds `Help.swift` with only `Icons.swift`, so `Help.swift` may use nothing else from the app.
