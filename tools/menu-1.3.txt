@@ -1,0 +1,14 @@
+# Wakey's right-click menu in Version 1.3, awake state (orange face). Drawn by preview.sh (the default rows).
+# One row per line:  kind|title|subtitle|symbol|checked|enabled|key
+#   kind: row or sep. checked: on, off or mixed. enabled: yes or no. key: a shortcut such as ⌘Q.
+#   Empty or missing fields take the default: no subtitle, no symbol, off, yes, no key.
+#   symbol: an SF Symbol name (drawn in the text color, like a template image in a real menu).
+row|Awake: lid can close|Since 3:42 PM, 2 h 10 min|laptopcomputer|off|no
+row|Allow Sleep Again||zzz
+sep
+row|Lights Off When Lid Closes||lightbulb.slash|on
+row|Allow Sleep on Low Battery||battery.25|on
+row|Open at Login||power|on
+sep
+row|Wakey Help||questionmark.circle
+row|Quit and Allow Sleep Again||xmark.circle|off|yes|⌘Q

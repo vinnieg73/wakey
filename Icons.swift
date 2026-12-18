@@ -52,3 +52,18 @@ let awakeIcon = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ 
     roundRect(base, fill: vgrad(0xffd27a, 0xf08a2c), stroke: 0xb5570f)
     return true
 }
+
+/// One step of the switch fade: `from` fading out while `to` fades in (0 = all `from`, 1 = all `to`).
+/// The two are mixed on their own layer first, so the face never turns see-through halfway.
+/// Used by the menu bar button (AppDelegate+Face.swift) and by the preview tool.
+func blendedFace(from: NSImage, to: NSImage, fraction: CGFloat) -> NSImage {
+    let f = min(max(fraction, 0), 1)
+    return NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
+        let cg = NSGraphicsContext.current?.cgContext
+        cg?.beginTransparencyLayer(auxiliaryInfo: nil)
+        from.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1 - f)
+        to.draw(in: rect, from: .zero, operation: .plusLighter, fraction: f)   // adds up to a solid face
+        cg?.endTransparencyLayer()
+        return true
+    }
+}
