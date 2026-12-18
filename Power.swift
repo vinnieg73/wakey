@@ -1,16 +1,33 @@
 // Switching sleep: reading the state, the no-password sudo rule, and running pmset.
 import Foundation
+import IOKit
 
 let pmset = "/usr/bin/pmset"
 
-/// True when lid-closed sleep is currently disabled.
+/// True when lid-closed sleep is currently disabled. Read from IOKit (no process started);
+/// `pmset -g` only if IOKit doesn't have the value.
 func sleepDisabled() -> Bool {
+    sleepDisabledFromIOKit() ?? sleepDisabledFromPmset()
+}
+
+/// IOPMrootDomain's SleepDisabled, the value `pmset -g` shows (the same place `lidClosed()` reads the lid).
+/// nil when the property isn't there.
+func sleepDisabledFromIOKit() -> Bool? {
+    let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+    guard root != 0 else { return nil }
+    defer { IOObjectRelease(root) }
+    let v = IORegistryEntryCreateCFProperty(root, "SleepDisabled" as CFString, kCFAllocatorDefault, 0)
+    return (v?.takeRetainedValue() as? NSNumber)?.boolValue   // a boolean or a number: both come as NSNumber
+}
+
+/// The old way, kept as the fallback: runs `pmset -g` and finds the SleepDisabled line.
+func sleepDisabledFromPmset() -> Bool {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: pmset)
     p.arguments = ["-g"]
     let pipe = Pipe()
     p.standardOutput = pipe
-    p.standardError = Pipe()
+    p.standardError = FileHandle.nullDevice   // nobody reads it: a full pipe would block pmset
     guard (try? p.run()) != nil else { return false }
     let out = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
     p.waitUntilExit()
