@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var busy = false                  // a switch is in progress
     var ignoreClicksUntil: TimeInterval = 0   // clicks queued before this time (system uptime) are dropped
     var lastClickEvent: (type: NSEvent.EventType, time: TimeInterval)?   // the event the button's last press saw
+    var ticks = 0                     // counts the once-a-second ticks, for the slower checks
 
     let keyboard = KeyboardLight()
     var lidWasClosed = false
@@ -58,11 +59,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         refresh()
-        // Pick up changes made elsewhere (for example in Terminal). A click and opening the menu read the
-        // real state anyway, so this only keeps the icon honest; every 15 s is enough.
-        let t15 = Timer(timeInterval: 15, repeats: true) { [weak self] _ in self?.refreshState() }
-        t15.tolerance = 3
-        RunLoop.main.add(t15, forMode: .common)   // .common: keeps running while the menu is open
 
         // Watch the lid. Starting with the lid already shut doesn't count as closing it.
         lidWasClosed = lidClosed()
@@ -73,11 +69,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // Nothing saved yet (first launch): save what we see now.
             save((keyboard.level, ScreenLight.level))
         }
-        let t1 = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.checkLid() }
+        // The one timer: the lid and the sleep state (see tick()).
+        let t1 = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
         t1.tolerance = 0.2
-        RunLoop.main.add(t1, forMode: .common)
+        RunLoop.main.add(t1, forMode: .common)   // .common: keeps running while the menu is open
         // Stops App Nap from delaying the lid checks (the token must stay alive).
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching the lid")
+    }
+
+    /// Once a second: the lid, then the sleep state.
+    /// The sleep state comes from IOKit (nearly free), so a change made elsewhere (Terminal) shows within
+    /// a second. Without that value it falls back to running pmset every 15 s, as before.
+    func tick() {
+        checkLid()
+        ticks += 1
+        if refreshStateNow(tick: ticks, seen: sleepDisabledFromIOKit(), awake: awake) { refreshState() }
     }
 
     // Opening the app again brings back a hidden menu bar icon.
