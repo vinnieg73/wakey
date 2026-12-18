@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let toggleRow = NSMenuItem(title: "", action: #selector(toggle), keyEquivalent: "")
     let loginRow = NSMenuItem(title: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
     let lightsRow = NSMenuItem(title: "Lights Off When Lid Closes", action: #selector(toggleLights), keyEquivalent: "")
+    let batteryRow = NSMenuItem(title: "Allow Sleep on Low Battery", action: #selector(toggleLowBattery), keyEquivalent: "")
     let helpRow = NSMenuItem(title: "Wakey Help", action: #selector(showHelp), keyEquivalent: "")
     let quitRow = NSMenuItem(title: "Quit Wakey", action: #selector(quitFromMenu), keyEquivalent: "q")
     var activity: NSObjectProtocol?   // App Nap opt-out token
