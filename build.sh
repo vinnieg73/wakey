@@ -11,7 +11,7 @@ cd "$(dirname "$SRC")"
 APP="build.noindex/Wakey.app"
 # The version: two numbers. Bump it for each release and tag the commit v<version> (1.3 -> tag v1.3).
 # The build number is worked out from it: major x 100 + minor, so 1.3 = 103 and 2.0 = 200.
-VERSION="1.3"
+VERSION="1.4"
 VERSION_RE='^[0-9]{1,3}\.[0-9]{1,2}$'   # the second number stays under 100, or two versions would share a build number
 if ! [[ $VERSION =~ $VERSION_RE ]]; then
   echo "build.sh: VERSION must be two numbers like 1.3 (the second one 99 at most), not \"$VERSION\"" >&2

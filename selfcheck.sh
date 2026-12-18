@@ -64,6 +64,11 @@ pp=$(sed -n 's/^let lowBatteryPercent = \([0-9][0-9]*\).*/\1/p' PowerLogic.swift
 if [ -n "$hp" ] && [ "$hp" = "$pp" ]; then ok "low-battery percent: Help.swift and PowerLogic.swift both say $pp"
 else fail "low-battery percent: Help.swift says \"$hp\", PowerLogic.swift says \"$pp\" (they must match)"; fi
 
+# macOS 27 hides menu row images unless each row asks for them. Version 1.3 shipped without that line.
+if grep -Fq 'preferredImageVisibility = .visible' 'AppDelegate+Menu.swift'; then
+  ok "menu symbols: the rows ask macOS 27 to show their images"
+else fail "menu symbols: AppDelegate+Menu.swift no longer sets preferredImageVisibility = .visible (macOS 27 would hide them)"; fi
+
 if ! command -v swiftc >/dev/null 2>&1; then
   echo "skip - logic tests, app build and preview tool: no swiftc on this machine"
   not_here "NOT RUN - needs a Mac (Xcode or the Command Line Tools); exit 2, not a pass"

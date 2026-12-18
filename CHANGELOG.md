@@ -3,6 +3,27 @@
 What changed in each version, newest first, and why things are the way they are.
 The short, current picture is in `HANDOFF.md`. How to use and build Wakey is in `README.md`.
 
+## Version 1.4
+
+Released 2026-12-17: merged into `main`, tagged `v1.4`, installed on the Mac the same evening, on Vinnie's
+typed go-ahead. Built on branch `fix/menu-icons-1.4`. Build number 104.
+
+How it was tested: `./selfcheck.sh` PASS on the Mac (179 logic checks, a build with no warnings, the preview
+tool compiles). Not tested before release, because it needs real eyes: the look of the symbols in the real
+menu. A menu can't be drawn off screen, so the proof is Vinnie's screenshot of the installed 1.4.
+
+### The menu symbols now show
+- Version 1.3 gave every menu row a small gray symbol, but on macOS 27 none of them appeared. Vinnie's
+  screenshot of the installed 1.3 showed a menu with ticks and no symbols.
+- Why: macOS 27 hides the image of a menu row by default. A row has to ask for its image to be shown
+  (`preferredImageVisibility = .visible` on the `NSMenuItem`). 1.3 set the images and never asked.
+- The fix: `buildMenu()` now asks, for every row, on macOS 27 and later. Older macOS versions show the images
+  as before and are not touched.
+- Why 1.3 missed it: the menu picture from `./preview.sh` is drawn by the preview tool, not by the real menu,
+  so it showed the symbols anyway. The real menu was listed as "not tested before release".
+- `selfcheck.sh` has one more check: the line that asks for the images must be in `AppDelegate+Menu.swift`.
+- Nothing else changed: same rows, same words, same settings, same faces.
+
 ## Version 1.3
 
 Released 2026-12-17: merged into `main`, tagged `v1.3`, installed on the Mac the same evening, on Vinnie's
