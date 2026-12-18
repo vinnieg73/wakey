@@ -64,7 +64,20 @@ func sudoPmset(_ on: Bool) -> (ok: Bool, err: String) {
     guard (try? p.run()) != nil else { return (false, "") }
     let err = String(decoding: errPipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
     p.waitUntilExit()
-    return (p.terminationStatus == 0, err)
+    let ok = p.terminationStatus == 0
+    if ok { waitForSleepState(on) }
+    return (ok, err)
+}
+
+/// After pmset set the value: the system hands it on to IOKit, which could land a moment after pmset exits.
+/// Everything that runs right after a switch (the face, Lights Off, the low-battery note) reads IOKit, so
+/// wait here until it shows the new value. Normally no wait at all; gives up after half a second.
+private func waitForSleepState(_ on: Bool) {
+    let end = ProcessInfo.processInfo.systemUptime + 0.5
+    // No IOKit value (nil): sleepDisabled() runs pmset -g, which is right at once.
+    while let seen = sleepDisabledFromIOKit(), seen != on, ProcessInfo.processInfo.systemUptime < end {
+        usleep(10_000)   // 10 ms
+    }
 }
 
 /// Wraps text in single quotes for /bin/sh.

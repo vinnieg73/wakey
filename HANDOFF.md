@@ -116,6 +116,8 @@ New for 1.3:
   symbol and lines up, each row has a tooltip, light and dark mode both look right.
 - Awake since: switch to orange; the menu's top line and the face's tooltip show the time it started and for how
   long. Quit with `osascript -e 'quit app "Wakey"'` and start it again: the time stays the same.
+- Low battery with the lid shut (the point of the rule, not yet proven): lid shut in awake mode on battery, then
+  from another machine `sudo pmset -a disablesleep 0`. `pmset -g log` should show the Mac going to sleep soon after.
 - Low battery: on battery, awake mode on, charge at 10% or less: within about 30 s the face turns blue, with no
   password box and no alert, and the menu's top line says the low-battery rule switched back. Switch to orange by
   hand while still low: it stays orange. Plug in (or charge above 10%) and unplug again later: the rule works
@@ -167,6 +169,11 @@ New for 1.3:
 - `pmset -g` shows `SleepDisabled 1` when awake mode is on. Wakey reads the same value from IOKit
   (`IOPMrootDomain`) about every second. Only if that value is missing does it run `pmset -g`, every 15 s.
   A click and opening the menu always read it fresh.
+- Right after a switch, `sudoPmset()` waits (up to half a second, normally not at all) until IOKit shows the
+  new value. Everything that follows a switch reads IOKit, so don't remove that wait.
+- The low-battery rule's "armed" state is not saved. If Wakey restarts while the battery is low and awake mode
+  was switched back on by hand, the rule acts once more at launch.
+- The first 1.3 launch while already awake shows "Just now": awake-since counts from when 1.3 first saw it.
 - The low-battery switch runs in the background: it uses only the no-password rule and must never show a
   password box or an alert. If the rule isn't set up, it does nothing.
 - A new Swift file in the top folder is built into the app by itself (`build.sh` takes every `*.swift` except

@@ -6,13 +6,25 @@ import ServiceManagement
 /// A row's small gray symbol: a template image, so the menu tints it like the text (dimmed on the state row).
 /// nil when this macOS doesn't have the symbol: the row then just has no image.
 private func rowImage(_ row: MenuRow) -> NSImage? {
-    guard let symbol = NSImage(systemSymbolName: menuSymbol(row), accessibilityDescription: nil) else { return nil }
+    guard let plain = NSImage(systemSymbolName: menuSymbol(row), accessibilityDescription: nil) else { return nil }
     // The same size on every row, matched to the menu's text.
     let size = NSImage.SymbolConfiguration(pointSize: NSFont.menuFont(ofSize: 0).pointSize, weight: .regular, scale: .small)
-    let image = symbol.withSymbolConfiguration(size) ?? symbol
+    let symbol = plain.withSymbolConfiguration(size) ?? plain
+    // The symbols have different widths (11 to 18 pt). Each one is centered in the same box, so the titles
+    // start at the same place on every row, on every macOS version.
+    let s = symbol.size
+    let image = NSImage(size: rowImageBox, flipped: false) { rect in
+        let fit = min(1, rect.width / max(s.width, 1), rect.height / max(s.height, 1))
+        let w = s.width * fit, h = s.height * fit
+        symbol.draw(in: NSRect(x: rect.midX - w / 2, y: rect.midY - h / 2, width: w, height: h))
+        return true
+    }
     image.isTemplate = true
     return image
 }
+
+/// The box every row symbol is drawn in (points).
+private let rowImageBox = NSSize(width: 18, height: 16)
 
 /// Sets a row's words only when they changed: the timer runs refreshState often.
 private func updateRow(_ row: NSMenuItem, title: String? = nil, tip: String, ticked: Bool? = nil) {

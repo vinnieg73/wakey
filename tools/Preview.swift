@@ -252,7 +252,8 @@ func readRows(_ path: String) -> [MenuRow] {
 
 /// The SF Symbols the rows name, by row number. Fails on a name this Mac doesn't know.
 func loadSymbols(_ rows: [MenuRow]) -> [Int: NSImage] {
-    let config = NSImage.SymbolConfiguration(pointSize: NSFont.menuFont(ofSize: 0).pointSize, weight: .regular)
+    // The same size the app asks for (rowImage() in AppDelegate+Menu.swift), so the symbols aren't drawn bigger here.
+    let config = NSImage.SymbolConfiguration(pointSize: NSFont.menuFont(ofSize: 0).pointSize, weight: .regular, scale: .small)
     var out: [Int: NSImage] = [:]
     for (i, r) in rows.enumerated() where !r.separator && !r.symbol.isEmpty {
         guard let s = NSImage(systemSymbolName: r.symbol, accessibilityDescription: nil)?.withSymbolConfiguration(config) else {
@@ -280,7 +281,7 @@ func drawMenu(_ rows: [MenuRow], symbols: [Int: NSImage], dark: Bool, into dir: 
     // Spacing close to a system menu: 22 pt rows, 5 pt above and below, a state column, then symbol and title.
     let lineH = lineHeight(font), smallH = lineHeight(small)
     let rowH: CGFloat = 22, sepH: CGFloat = 11, padY: CGFloat = 5
-    let markX: CGFloat = 8, contentX: CGFloat = 22, symbolBox: CGFloat = 16, symbolGap: CGFloat = 6, rightPad: CGFloat = 20
+    let markX: CGFloat = 8, contentX: CGFloat = 22, symbolBox: CGFloat = 18, symbolGap: CGFloat = 6, rightPad: CGFloat = 20
     func height(_ r: MenuRow) -> CGFloat { r.separator ? sepH : r.subtitle.isEmpty ? rowH : rowH + smallH }
     func textX(_ i: Int) -> CGFloat { symbols[i] == nil ? contentX : contentX + symbolBox + symbolGap }
     let keyW = rows.map { textWidth($0.key, font) }.max() ?? 0

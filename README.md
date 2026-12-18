@@ -94,7 +94,8 @@ update ever goes wrong. The newest 10 are kept. To put one back: quit Wakey, run
 ./preview.sh --compile-only      # only checks that the preview tool compiles
 ```
 
-It draws the two faces, the app icon, the Wakey Help window and the menu into PNG files. No window opens,
+It draws the two faces, the steps of the fade between them, the app icon, the Wakey Help window and the menu
+into PNG files. The menu picture is drawn from a row list (`tools/menu-1.3.txt`), it is not a screenshot. No window opens,
 nothing appears in the menu bar or the Dock. Give a folder name at the end to put the pictures somewhere else.
 The full form is `./preview.sh [--compile-only] [--menu <rows file>] [output folder]`.
 
