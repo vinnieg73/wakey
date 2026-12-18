@@ -83,9 +83,10 @@ func installRule() -> SwitchResult {
         + " || { /bin/rm -f \(staged); exit 1; }"
     // AppleScript string: escape backslashes and double quotes.
     let asString = sh.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-    let script = "do shell script \"\(asString)\" with prompt \"Wakey needs your password one last time so it can switch sleep without asking again.\" with administrator privileges"
+    let script = "do shell script \"\(asString)\" with prompt \"Wakey needs your password once. After that, it switches sleep without asking.\" with administrator privileges"
+    guard let apple = NSAppleScript(source: script) else { return .failed }   // never "done" without running it
     var err: NSDictionary?
-    NSAppleScript(source: script)?.executeAndReturnError(&err)
+    apple.executeAndReturnError(&err)
     if err == nil { return .done }
     return (err?[NSAppleScript.errorNumber] as? Int) == -128 ? .cancelled : .failed   // -128: user cancelled
 }
