@@ -5,7 +5,12 @@ The short, current picture is in `HANDOFF.md`. How to use and build Wakey is in 
 
 ## Version 1.4
 
-Not released yet: on branch `fix/menu-icons-1.4`. Build number 104.
+Released 2026-12-17: merged into `main`, tagged `v1.4`, installed on the Mac the same evening, on Vinnie's
+typed go-ahead. Built on branch `fix/menu-icons-1.4`. Build number 104.
+
+How it was tested: `./selfcheck.sh` PASS on the Mac (179 logic checks, a build with no warnings, the preview
+tool compiles). Not tested before release, because it needs real eyes: the look of the symbols in the real
+menu. A menu can't be drawn off screen, so the proof is Vinnie's screenshot of the installed 1.4.
 
 ### The menu symbols now show
 - Version 1.3 gave every menu row a small gray symbol, but on macOS 27 none of them appeared. Vinnie's

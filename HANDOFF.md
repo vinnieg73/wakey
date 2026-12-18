@@ -5,8 +5,9 @@ Short and current. The history (every version, the three audits, the checks and 
 
 ## Status
 
-Current: Version 1.4, on branch `fix/menu-icons-1.4`. Not merged, not tagged, not installed yet: that needs
-Vinnie's typed OK. Installed on the Mac is Version 1.3 (`main`, `v1.3`, 2026-12-17).
+Current: Version 1.4, on `main`, tagged `v1.4`, installed in `/Applications/Wakey.app` on 2026-12-17.
+- Vinnie typed the go-ahead on 2026-12-17 (about half an hour after 1.3 went in): branch `fix/menu-icons-1.4`
+  merged into `main`, tagged, pushed and installed with `./install.sh`.
 - Version 1.4 is one fix: the small gray symbols in the menu now show on macOS 27. In 1.3 they were set but
   macOS 27 hid them (Vinnie's screenshot, 2026-12-17). What it changes: `CHANGELOG.md`, "Version 1.4".
 - Version 1.3 is a revamp built by five workers on their own branches and merged by a lead into `revamp/1.3`.
@@ -81,9 +82,9 @@ All on the Mac, from the folder above, in the background:
 
 ## Next steps
 
-1. Vinnie's typed OK to merge, tag `v1.4`, push and install. Then one screenshot of the open menu from him:
-   the preview picture of the menu is a drawing, and only the real menu shows whether the symbols are there
-   (their size, how the titles line up). His 1.3 screenshot showed the second line working and no symbols.
+1. One screenshot of the open menu from Vinnie, on Version 1.4: the preview picture of the menu is a drawing,
+   and only the real menu shows whether the symbols are there (their size, how the titles line up). His 1.3
+   screenshot showed the second line working and no symbols.
 2. The hand tests below.
 3. His calls under "Open decisions".
 
