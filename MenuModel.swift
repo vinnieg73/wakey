@@ -2,10 +2,6 @@
 // so tests/run.sh can build and check them on their own.
 import Foundation
 
-/// The low-battery level for the menu's words. The power side has the real one (`lowBatteryPercent` in
-/// PowerLogic.swift, on another branch for now): when the branches meet, point this at it.
-let menuLowBatteryPercent = 10
-
 /// The rows of the menu, top to bottom.
 enum MenuRow: CaseIterable { case state, toggle, lights, lowBattery, login, help, quit }
 
@@ -124,8 +120,8 @@ enum MenuWords {
 
     static let lightsTip = "While awake, closing the lid turns off the screen and the keyboard light, which locks the Mac."
 
-    static let lowBatteryTip = "On battery at \(menuLowBatteryPercent)% or less, Wakey switches back to normal sleep, "
-        + "so the Mac can't run empty in a bag."
+    static let lowBatteryTip = "On battery at \(lowBatteryPercent)% or less, Wakey switches back to normal sleep, "
+        + "so the Mac can't run flat in a bag."   // lowBatteryPercent: PowerLogic.swift
 
     static func loginTip(needsApproval: Bool) -> String {
         needsApproval ? "Needs your OK in System Settings > General > Login Items. Click to open it."

@@ -23,8 +23,9 @@ until Vinnie says so. Build number 103, tag `v1.3` when released.
 - It checks about every 30 s.
 - It acts once. If you switch awake mode back on by hand while still low, Wakey leaves it on until the Mac
   is back on the charger or above 10%.
-- The menu's top line says when this rule switched back. That note goes away at the next switch by a click or
-  the menu.
+- The menu's top line says when this rule switched back ("Battery low, switched back at 3:42 PM"). That note
+  goes away the next time awake mode is switched on.
+- If the switch fails, nothing changes; it is logged once and tried again 30 s later.
 - New behavior that is on by default: Vinnie can untick it, or ask for it to be removed.
 
 ### Awake since
@@ -58,6 +59,18 @@ until Vinnie says so. Build number 103, tag `v1.3` when released.
 - `./uninstall.sh` does the undo steps.
 - `./selfcheck.sh` is stricter: it also checks the scripts' syntax, that the docs name the same version as
   `build.sh`, that the build has no warnings, and that the preview tool compiles.
+- `build.sh` builds every Swift file in the top folder by itself, refuses a badly written version number, and
+  never leaves a half-made app behind.
+- Logic tests: 179 checks (45 in Version 1.2).
+
+### Small fixes
+- The password box now reads: "Wakey needs your password once. After that, it switches sleep without asking."
+- If the rule install can't even start, Wakey now says the switch failed (before, it could carry on as if
+  it had worked).
+- The two Open at Login alerts now block switching while they are open, like the other alerts.
+  "Couldn't change Open at Login" also says where to change it in System Settings.
+- `make-icon.sh` keeps the old app icon file if a step fails.
+- The code is split into smaller files (`main.swift` was one 427-line file). No behavior change from the split.
 
 ### Under the hood
 - `main.swift` was split into smaller files (pure move, no behavior change): `main.swift` keeps only the

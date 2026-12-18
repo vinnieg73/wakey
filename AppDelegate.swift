@@ -57,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 try SMAppService.mainApp.register()
                 Settings.didSetupLogin = true
             } catch {
-                NSLog("Wakey: login item register failed: \(error.localizedDescription)")  // tries again next launch
+                NSLog("Wakey: login item register failed: %@", error.localizedDescription)  // tries again next launch
             }
         }
 

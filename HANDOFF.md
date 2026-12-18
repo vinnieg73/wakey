@@ -11,7 +11,7 @@ Current: Version 1.3 on branch `revamp/1.3` (not merged, not installed). Install
 - Version 1.3 (December 2026) is a revamp built by five workers on their own branches and merged by a lead into
   `revamp/1.3`. It stays off `main`, is not tagged and is not installed until Vinnie says so in his own typed
   words. What it changes: `CHANGELOG.md`, "Version 1.3".
-- Owner thread: "Work on Wakey with Fable" in the Utilities project.
+- Owner thread: "Work on Wakey with Fable" in the Utilities project. The revamp ran in "Revamp Wakey with Fable".
 
 ## Where things live
 
@@ -51,8 +51,8 @@ Tools and scripts:
 ## How to check and build
 
 All on the Mac, from the folder above, in the background:
-- `./selfcheck.sh`: logic tests, script syntax, version words in the docs, a build with no warnings, and the
-  preview tool compiles. Must say PASS before every commit.
+- `./selfcheck.sh`: script syntax, version words in the docs, logic tests (179 checks), a build with no
+  warnings, and the preview tool compiles. Must say PASS before every commit.
 - `./preview.sh`: pictures of the faces, Help and the menu in `preview.noindex/`. Nothing shows on screen.
 - `./install.sh`: installs the build. Only with Vinnie's typed OK.
 - On Linux only `tests/run.sh` and `swiftc -parse <file>` work (with `export PATH=/opt/swift/usr/bin:$PATH`).

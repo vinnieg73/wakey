@@ -4,6 +4,7 @@
 # 1. Shell syntax: bash -n on every *.sh here and tests/run.sh.
 # 2. Version words: VERSION in build.sh is two numbers, and README.md ("## Version" section), HANDOFF.md
 #    ("Current: Version <v>") and CHANGELOG.md (a "## Version <v>" heading) all say the same version.
+#    Also: Help.swift's copy of the low-battery percent matches PowerLogic.swift.
 # 3. tests/run.sh: builds and runs the logic tests (no AppKit, no app launch).
 # 4. ./build.sh: compiles the app into build.noindex/Wakey.app (compile only, never launches it; a failed compile
 #    leaves the existing build.noindex/ and /Applications/Wakey.app untouched). Any "warning:" line is a FAIL.
@@ -57,6 +58,11 @@ else
   elif grep -Eq "^## Version $ve([^0-9.]|\$)" CHANGELOG.md; then ok "version: CHANGELOG.md has ## Version $v"
   else fail "version: CHANGELOG.md has no \"## Version $v\" heading"; fi
 fi
+# Help.swift keeps its own copy of the low-battery percent (it has to build without PowerLogic.swift).
+hp=$(sed -n 's/^private let helpLowBatteryPercent = \([0-9][0-9]*\).*/\1/p' Help.swift | head -1)
+pp=$(sed -n 's/^let lowBatteryPercent = \([0-9][0-9]*\).*/\1/p' PowerLogic.swift | head -1)
+if [ -n "$hp" ] && [ "$hp" = "$pp" ]; then ok "low-battery percent: Help.swift and PowerLogic.swift both say $pp"
+else fail "low-battery percent: Help.swift says \"$hp\", PowerLogic.swift says \"$pp\" (they must match)"; fi
 
 if ! command -v swiftc >/dev/null 2>&1; then
   echo "skip - logic tests, app build and preview tool: no swiftc on this machine"

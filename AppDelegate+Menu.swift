@@ -63,6 +63,8 @@ extension AppDelegate {
         var since = Settings.awakeSince
         if awake, since == nil { since = now; Settings.awakeSince = now }
         if !awake, since != nil { since = nil; Settings.awakeSince = nil }
+        // The low-battery note is only for normal sleep. Awake mode back on (even from Terminal) ends it.
+        if awake, Settings.lowBatterySwitchAt != nil { Settings.lowBatterySwitchAt = nil }
         let lowBatteryAt = awake ? nil : Settings.lowBatterySwitchAt
         let detail = MenuWords.stateDetail(awake: awake, awakeSince: since, lowBatterySwitchAt: lowBatteryAt,
                                            now: now, clock: .system)

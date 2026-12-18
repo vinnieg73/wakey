@@ -130,7 +130,7 @@ enum MenuModelTests {
         check(MenuWords.buttonTip(awake: false, detail: "") == "Normal sleep\n" + hint, "button tip normal: no empty line")
         check(MenuWords.buttonTip(awake: false, detail: "Battery low, switched back at 3:42 PM")
               == "Normal sleep\nBattery low, switched back at 3:42 PM\n" + hint, "button tip after low battery")
-        check(MenuWords.lowBatteryTip.contains("\(menuLowBatteryPercent)% or less"), "low battery tip has the number")
+        check(MenuWords.lowBatteryTip.contains("\(lowBatteryPercent)% or less"), "low battery tip has the number")
         check(MenuWords.loginTip(needsApproval: true) != MenuWords.loginTip(needsApproval: false), "login tip says when it needs approval")
 
         // Every user-facing word: no em-dashes, no empty tooltips.

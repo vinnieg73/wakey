@@ -48,7 +48,7 @@ func lightsOffAfterSwitch(result: SwitchResult, nowAwake: Bool, lidShut: Bool) -
 }
 
 /// The menu's Quit row. Quitting from the menu while awake mode is on switches back to normal sleep
-/// first (quitFromMenu in main.swift), and the row says so.
+/// first (quitFromMenu in AppDelegate.swift), and the row says so.
 func quitTitle(awake: Bool) -> String { awake ? "Quit and Allow Sleep Again" : "Quit Wakey" }
 
 /// After the menu's Quit tried to switch sleep back on: anything but a clean switch gets a warning before

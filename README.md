@@ -29,7 +29,7 @@ back the next time Wakey starts instead.
 Only matters in awake mode. When the Mac runs on battery and the charge drops to 10% or less, Wakey switches
 back to normal sleep by itself, so a Mac in a bag can't run flat. It checks about every 30 seconds.
 It never asks for a password or shows a box for this: it only uses the no-password rule (see below).
-The menu's top line then says that the low-battery rule switched back.
+The menu's top line then says so, with the time ("Battery low, switched back at 3:42 PM").
 If you switch awake mode back on by hand while the battery is still low, Wakey leaves it on. The rule works
 again once the Mac has been on the charger or above 10%.
 It is on by default. Untick **Allow Sleep on Low Battery** in the menu to turn it off.
@@ -64,7 +64,9 @@ In normal mode (blue) the Mac sleeps exactly like stock macOS. Wakey changes no 
 ```
 
 `./install.sh` stops at the first step that fails, so a failed check or build leaves the installed app alone.
-The new Wakey starts in the background: no window opens.
+The new Wakey starts in the background: no window opens. It needs no password, and it never changes whether
+the Mac may sleep: awake mode stays as it was. At the end it prints the installed version and the awake state.
+`./install.sh --skip-check` skips the self-check, for when it has just passed.
 
 By hand, the same steps. Quit Wakey first and remove the old app, then copy the new one. Copying over the
 running app can leave it running old code, or get it killed.
@@ -82,7 +84,8 @@ open -g /Applications/Wakey.app              # -g: start it in the background
 
 When a new version of Wakey starts for the first time, it first saves a copy of your old settings (the menu
 ticks and the saved light levels) in `~/Library/Application Support/Wakey/Backups/`. The copy is there in case an
-update ever goes wrong.
+update ever goes wrong. The newest 10 are kept. To put one back: quit Wakey, run
+`defaults import com.vinnie.wakey <file>`, start Wakey again.
 
 ## Pictures without opening anything
 
@@ -112,7 +115,8 @@ Run before every commit, on the Mac (from any folder):
 It checks, one `ok` / `FAIL` line each:
 - the logic tests (`tests/run.sh`: the decision rules and the menu's words),
 - the scripts' syntax,
-- that the README, `HANDOFF.md` and `CHANGELOG.md` name the same version as `build.sh`,
+- that the README, `HANDOFF.md` and `CHANGELOG.md` name the same version as `build.sh`, and that Help and
+  the low-battery rule name the same percentage,
 - `./build.sh`, which compiles the app into `build.noindex/Wakey.app` without launching it, with no warnings
   (a failed compile leaves the old build and `/Applications/Wakey.app` alone),
 - that the preview tool compiles (`./preview.sh --compile-only`).
@@ -123,7 +127,9 @@ a separate step: `./install.sh`.
 
 ## Undo
 
-`./uninstall.sh` does these steps for you. By hand:
+`./uninstall.sh` does it for you: it shows the steps, asks you to type `yes`, switches sleep back on first,
+then removes the app, the rule file and the saved settings (the settings backups stay).
+`./uninstall.sh --dry-run` only shows the steps. By hand:
 
 Turn sleep back on first, or the Mac will never sleep.
 

@@ -3,9 +3,9 @@
 // (tools/Preview.swift) builds this file with only Icons.swift.
 import AppKit
 
-/// The battery level for "Allow Sleep on Low Battery", in percent. For now a copy of `lowBatteryPercent`
-/// (PowerLogic.swift, from the power branch): the lead points it at that constant when the branches meet.
-/// If it does, the preview tool must build PowerLogic.swift too.
+/// The battery level for "Allow Sleep on Low Battery", in percent. A copy of `lowBatteryPercent`
+/// (PowerLogic.swift), kept here so this file still builds on its own for the preview tool.
+/// selfcheck.sh fails if the two numbers differ.
 private let helpLowBatteryPercent = 10
 
 /// The version line, for example "Version 1.3", from the app's Info.plist (build.sh writes it).
