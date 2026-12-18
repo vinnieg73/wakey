@@ -16,7 +16,8 @@ private func rowImage(_ row: MenuRow) -> NSImage? {
     let image = NSImage(size: rowImageBox, flipped: false) { rect in
         let fit = min(1, rect.width / max(s.width, 1), rect.height / max(s.height, 1))
         let w = s.width * fit, h = s.height * fit
-        symbol.draw(in: NSRect(x: rect.midX - w / 2, y: rect.midY - h / 2, width: w, height: h))
+        // Whole points, so the symbol stays sharp on a non-Retina screen (half a point there is a blurred pixel).
+        symbol.draw(in: NSRect(x: (rect.midX - w / 2).rounded(.down), y: (rect.midY - h / 2).rounded(.down), width: w, height: h))
         return true
     }
     image.isTemplate = true
